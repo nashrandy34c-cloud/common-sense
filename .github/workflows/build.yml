@@ -1,0 +1,25 @@
+name: Build
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Unpack
+        run: |
+          unzip -q CommonSenseFixed-source.zip -d src
+          cp UnityStubs.dll src/libs/
+      - name: Build
+        run: dotnet build src/Source/CommonSense17/CommonSense.csproj -c Release
+      - name: Package
+        run: |
+          rm -f src/1.7/Assemblies/0Harmony.dll src/1.7/Assemblies/*.pdb
+          mkdir -p out/CommonSenseFixed
+          cp -r src/About src/Languages src/Textures src/1.7 out/CommonSenseFixed/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CommonSenseFixed
+          path: out
